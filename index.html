@@ -1690,7 +1690,6 @@
            font-variant-numeric: tabular-nums;
         }
 
-        #portfolio-status:empty,
         #stock-news-status:empty {
             display: none;
         }
@@ -1770,28 +1769,43 @@
             font-size: 1rem;
         }
 
-        .order-fields {
+        .screener-filters {
             display: grid;
-            grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-            gap: 8px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 7px;
         }
 
-        .order-fields label {
+        .screener-filters label { display: grid; gap: 3px; font-size: 0.75rem; }
+        .screener-filters input, .screener-filters select { min-width: 0; width: 100%; }
+        .screener-filters button, #screener-more { padding: 5px 8px; font-size: 0.75rem; }
+        #screener-more { margin-top: 8px; }
+
+        #screener-status, #comparison-status {
+            margin: 8px 0;
+            color: #aab8d1;
+            font-size: 0.75rem;
+        }
+
+        .dashboard-card-list .screener-row {
             display: grid;
-            gap: 4px;
-            font-size: 0.8rem;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 4px 10px;
         }
 
-        .order-fields label:last-child {
-            grid-column:  1 / -1;
+        .screener-row small { grid-column: 1 / -1; margin: 0; }
+        .screener-row button { font-size: 0.75rem; }
+        .screener-row .screener-symbol {
+            padding: 0;
+            text-align: left;
+            color: #99c4ff;
+            border: 0;
+            background: transparent;
+            overflow-wrap: anywhere;
         }
-
-        .order-fields label input,
-        .order-fields select {
-            box-sizing: border-box;
-            width: 100%;
-            min-width: 0;
-        }
+        .screener-row .screener-symbol:hover { text-decoration: underline; }
+        #comparison-chart { width: 100%; height: auto; background: #0e1828; border-radius: 6px; }
+        #comparison-chart[hidden], #screener-more[hidden] { display: none; }
 
         @media (min-width: 1150px) {
             .detail {
@@ -1861,173 +1875,6 @@
 
         .sector-track i[data-direction="down"] { background: #70a7f3; }
 
-        #order-symbol {
-            margin:  0 0 10px;
-            color: #aab8d1;
-            font-size: 0.8rem;
-        }
-
-        .portfolio-weight {
-            display: block;
-            width: 100%;
-            height: 8px;
-            margin-top: 4px;
-        }
-
-        #order-ticket { --ticket-accent: #a83d55; }
-        #order-ticket[data-side="매도"] { --ticket-accent: #314d9b }
-
-        .ticket-sides, .ticket-stepper {
-            display: grid;
-            gap: 2px;
-            background: #202b3d;
-            border-radius: 8px;
-        }
-
-        .ticket-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-        .ticket-sides { grid-template-columns: repeat(2, minmax(0,1fr)); }
-
-        .ticket-sides button, .ticket-stepper button {
-            padding: 5px 8px;
-            border: 0;
-            border-radius: 6px;
-            background: transparent;
-            color: #e4ebf7;
-        }
-
-        .ticket-sides button[aria-pressed="true"] {
-            background: var(--ticket-accent);
-            color: #fff;
-        }
-
-        .ticket-row {
-            display: grid;
-            grid-template-columns: 5.5em minmax(0,1fr);
-            align-items: center;
-            gap: 8px;
-            margin-top: 8px;
-            font-size: 0.8rem;
-        }
-
-        .ticket-stepper { grid-template-columns: 1.8rem minmax(0,1fr) 1.8rem; }
-        .ticket-stepper input {
-            width: 100%;
-            min-width: 0;
-            padding: 4px 2px;
-            text-align: center;
-            appearance: textfield;
-        }
-
-        .ticket-stepper input::-webkit-inner-spin-button,
-        .ticket-stepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-
-        #order-total {
-            display: block;
-            margin-top: 12px;
-            padding: 8px;
-            border-radius: 7px;
-            background: var(--ticket-accent);
-            color: #fff;
-            text-align: center;
-            font-weight: 700;
-        }
-
-        .portfolio-group + .portfolio-group {
-            margin-top: 12px;
-            padding-top: 10px;
-            border-top: 1px solid #25324a;
-        }
-
-        .portfolio-summary {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0,1fr));
-            gap: 8px;
-            margin: 8px 0 10px;
-        }
-
-        .portfolio-summary span { display: block; color: #aab8d1; font-size: 0.72rem; }
-        .portfolio-summary strong { font-size: 0.88rem; overflow-wrap: anywhere; }
-        .portfolio-summary [data-direction="1"] { color: #ff8b9e; }
-        .portfolio-summary [data-direction="-1"] { color: #8ab8ff; }
-
-        .portfolio-allocation {
-            display: grid;
-            grid-template-columns: clamp(58px, 7vw, 94px) minmax(0, 1fr);
-            align-items: center;
-            gap: 10px;
-        }
-
-        .portfolio-donut {
-            display: grid;
-            place-items: center;
-            aspect-ratio: 1;
-            border-radius: 50%;
-            background: #25324a;
-        }
-
-        .portfolio-donut span {
-            display: grid;
-            place-items: center;
-            width: 73%;
-            aspect-ratio: 1;
-            border-radius: 50%;
-            background: #131d2d;
-            font-size: 0.65rem;
-        }
-
-        .portfolio-legend { list-style: none; padding: 0; margin: 0; }
-        .portfolio-legend li {
-            display: grid;
-            grid-template-columns: auto minmax(0,1fr) auto;
-            align-items: center;
-            gap: 6px;
-            margin: 5px 0;
-            font-size: 0.72rem;
-            overflow-wrap: anywhere;
-        }
-
-        .portfolio-dot { width: 7px; height: 7px; border-radius: 50%; }
-
-        #order-use-quote {
-            margin-top: 8px;
-            padding: 4px 8px;
-            font-size: 0.75rem;
-        }
-
-        #order-use-quote:disabled {
-            opacity: 0.5;
-        }
-
-        .portfolio-legend .portfolio-stock-link {
-            min-width: 0;
-            padding: 0;
-            border: 0;
-            background: transparent;
-            color: #a8caff;
-            font: inherit;
-            text-align: left;
-            overflow-wrap: anywhere;
-        }
-
-        .portfolio-stock-link:hover,
-        .portfolio-stock-link:focus-visible {
-            text-decoration: underline;
-        }
-
-        .portfolio-card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 8px;
-        }
-
-        .portfolio-card-header h2 { margin: 0; }
-        #portfolio-refresh { padding: 4px 8px; font-size: 0.75rem; }
-        #portfolio-updated:empty { display: none; }
-
         #daily-candle-detail,
         #live-hover-status {
             min-height: 2em;
@@ -2048,28 +1895,6 @@
 
         .daily-guide-date { background: #3162a3; }
 
-        .ticket-quick {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0,1fr));
-            gap: 5px;
-            margin-top: 8px;
-        }
-
-        .ticket-quick button {
-            min-width: 0;
-            padding: 5px 2px;
-            font-size: 0.75rem;
-        }
-
-        #order-budget {
-            box-sizing: border-box;
-            width: 100%;
-            min-width: 0;
-        }
-
-        #order-ticket button:disabled,
-        #order-ticket input:disabled { opacity: 0.5; }
-
         #daily-latest-guide {
             position: absolute;
             border-top: 1px dotted #63e2bd;
@@ -2085,12 +1910,6 @@
         #daily-latest-guide[hidden],
         #daily-latest-guide .daily-guide-price[hidden] {
             display: none;
-        }
-
-        #market-preview-note {
-            margin: 6px 0 0;
-            color: #aab8d1;
-            font-size: 0.75rem;
         }
 
         @media (max-width: 650px) {
@@ -2117,6 +1936,7 @@
             <nav class="dashboard-nav dashboard-rail" aria-label="대시보드 메뉴">
                 <a href="#favorite-panel-title">관심종목</a>
                 <a href="#sidebar-title">종목 목록</a>
+                <a href="#screener-title">스크리너</a>
                 <a href="#forecast-title">예상 종가</a>
                 <a href="#community-title">커뮤니티</a>
                 <a href="#history-title">전망 기록</a>
@@ -2302,66 +2122,39 @@
             </div>
         </section>
         <div class="chart-tools">
-            <section id="order-ticket" data-side="매수" aria-labelledby="order-title">
-                <h2 id="order-title">주문 미리보기</h2>
-                <p id="order-symbol">종목을 선택하세요.</p>
-
-                <div class="ticket-sides" role="group" aria-label="주문 구분">
-                    <button type="button" data-order-side="매수" aria-pressed="true">매수</button>
-                    <button type="button" data-order-side="매도" aria-pressed="false">매도</button>
-                </div>
-
-                <div class="ticket-row">
-                    <span>주문 유형</span>
-                    <strong>일반 주문</strong>
-                </div>
-                <div class="ticket-row">
-                    <span>가격 방식</span>
-                    <div class="ticket-sides" role="group" aria-label="가격 방식">
-                        <button type="button" data-order-mode="limit" aria-pressed="true">지정가</button>
-                        <button type="button" data-order-mode="market" aria-pressed="false">시장가</button>
-                    </div>
-                </div>
-
-                <div class="ticket-row">
-                    <label for="order-quantity">수량(주)</label>
-                    <div class="ticket-stepper">
-                        <button type="button" data-target="order-quantity" data-step="-1" aria-label="수량 줄이기">-</button>
-                        <input id="order-quantity" type="number" min="1" step="1" value="1">
-                        <button type="button" data-target="order-quantity" data-step="1" aria-label="수량 늘리기">+</button>
-                    </div>
-                </div>
-
-                <div class="ticket-row">
-                    <label for="order-price">가격(원)</label>
-                    <div class="ticket-stepper">
-                        <button type="button" data-target="order-price" data-step="-1" aria-label="가격 줄이기">-</button>
-                        <input id="order-price" type="number" min="1" step="1" placeholder="가격 입력">
-                        <button type="button" data-target="order-price" data-step="1" aria-label="가격 늘리기">+</button>
-                    </div>
-                </div>
-                <p id="market-preview-note" hidden></p>
-                <div class="ticket-row">
-                    <label for="order-budget">기준금액(원)</label>
-                    <input id="order-budget" type="number" min="1" step="1" placeholder="수량 계산에 사용할 금액">
-                </div>
-                <div class="ticket-quick" role="group" aria-label="기준금액 대비 수량 계산">
-                    <button type="button" data-order-share="0.10" disabled>10%</button>
-                    <button type="button" data-order-share="0.25" disabled>25%</button>
-                    <button type="button" data-order-share="0.50" disabled>50%</button>
-                    <button type="button" data-order-share="1" disabled>최대%</button>
-                </div>
-                <button type="button" id="order-use-quote" disabled>차트 가격 적용</button>
-                <output id="order-total" for="order-quantity order-price">매수 예상금액 -</output>
+            <section aria-labelledby="screener-title">
+                <h2 id="screener-title">종목 스크리너</h2>
+                <form id="screener-filters" class="screener-filters">
+                    <label>시장
+                        <select id="screener-market">
+                            <option value="">전체</option>
+                            <option value="KOSPI">코스피</option>
+                            <option value="KOSDAQ">코스닥</option>
+                            <option value="KONEX">코넥스</option>
+                        </select>
+                    </label>
+                    <label>최소 거래대금 (억원)
+                        <input id="screener-turnover" type="number" min="0" step="any" placeholder="예시 100">
+                    </label>
+                    <label>최소 등락률 (%)
+                        <input id="screener-min" type="number" step="any" placeholder="예시 2">
+                    </label>
+                    <label>최대 등락률 (%)
+                        <input id="screener-max" type="number" step="any" placeholder="제한 없음">
+                    </label>
+                    <button type="submit">조건 적용</button>
+                    <button type="reset">초기화</button>
+                </form>
+                <p id="screener-status" role="status">종목을 불러오는 중…</p>
+                <ul id="screener-results" class="dashboard-card-list"></ul>
+                <button type="button" id="screener-more" hidden>결과 더 보기</button>
             </section>
-            <section aria-labelledby="portfolio-title">
-                <div class="portfolio-card-header">
-                    <h2 id="portfolio-title">내 포트폴리오</h2>
-                    <button type="button" id="portfolio-refresh">새로 조회</button>
-                </div>
-                <p id="portfolio-updated"></p>
-                <p id="portfolio-status" role="status">토스증권 계좌를 불러오는 중…</p>
-                <div id="portfolio-content"></div>
+            <section aria-labelledby="comparison-title">
+                <h2 id="comparison-title">종목 비교</h2>
+                <p id="comparison-status" role="status">스크리너에서 비교할 종목을 최대 3개 선택하세요.</p>
+                <canvas id="comparison-chart" width="540" height="158" role="img"
+                    aria-label="종목별 종가의 상대 흐름" hidden></canvas>
+                <ul id="comparison-results" class="dashboard-card-list"></ul>
             </section>
         </div>
             <section class="history-panel" aria-labelledby="history-title">
@@ -2889,13 +2682,6 @@
 
                 const cachedName = stockNames.get(code);
                 stockTitle.textContent = cachedName ? cachedName + ' (' + code + ')' : code;
-                const orderSymbol = document.getElementById('order-symbol');
-                orderSymbol.textContent = stockTitle.textContent;
-                orderPrice.value = '';
-                delete orderPrice.dataset.edited;
-                delete orderPrice.dataset.quote;
-                orderUseQuote.disabled = true;
-                updateOrderPreview();
                 closePrice.textContent = '';
                 const dailyChange = document.getElementById('daily-change');
                 dailyChange.textContent = '';
@@ -2916,16 +2702,6 @@
                     if (price === undefined) return;
 
                     closePrice.textContent = price.toLocaleString('ko-KR') + '원';
-
-                    if(!request.signal.aborted && Number.isSafeInteger(price) && price > 0) {
-                        orderPrice.dataset.quote = String(price);
-                        orderUseQuote.disabled = false;
-
-                        if(!orderPrice.dataset.edited) {
-                            orderPrice.value = String(price);
-                        }
-                        updateOrderPreview();
-                    }
 
                     const reference = livePrice === undefined ? previousClose : baseClose;
                     if (!Number.isFinite(reference) || reference <= 0 ) return;
@@ -3455,7 +3231,7 @@
 
                    const displayName = name === code ? stockNames.get(code) : name;
                    stockTitle.textContent = displayName ? displayName + ' (' + code + ')' : code;
-                   orderSymbol.textContent = stockTitle.textContent;
+
                    baseClose = last.close;
                    previousClose = history.at(-2)?.close;
                    updateQuote();
@@ -4087,154 +3863,6 @@
                 }
             }catch {}
 
-            function formatPortfolioMoney(amount, currency) {
-                if (amount == null) return '-';
-
-                return new Intl.NumberFormat('ko-KR', {
-                    style: 'currency',
-                    currency,
-                }).format(Number(amount));
-            }
-
-            async function loadPortfolioCard() {
-                const status = document.getElementById('portfolio-status');
-                const content = document.getElementById('portfolio-content');
-                const refresh = document.getElementById('portfolio-refresh');
-                const updated = document.getElementById('portfolio-updated');
-                if (refresh.disabled) return;
-
-                refresh.disabled = true;
-                status.textContent = '토스증권 계좌를 불러오는 중...';
-
-                try {
-                    const response = await fetch('/api/portfolio');
-                    const data = await response.json();
-                    if (!response.ok) throw new Error(data.error);
-                    const cards = document.createDocumentFragment();
-
-                for (const portfolio of data.portfolios) {
-                    const account = document.createElement('div');
-                    account.className = 'dashboard-account';
-
-                    const heading = document.createElement('h3');
-                    heading.textContent = portfolio.name;
-                    account.append(heading);
-
-                    if (portfolio.items.length === 0) {
-                        const empty = document.createElement('p');
-                        empty.textContent = '보유종목이 없습니다.';
-                        account.append(empty);
-                    }
-
-                    for(const [currency, key] of [['KRW', 'krw'], ['USD','usd']]) {
-                        const holdings = portfolio.items.filter(item => item.currency === currency);
-                        if (holdings.length === 0) continue;
-
-                        const group = document.createElement('div');
-                        group.className = 'portfolio-group';
-                        group.innerHTML = `
-                            <div class="portfolio-summary">
-                                <div><span>평가금액</span><strong data-value></strong></div>
-                                <div><span>평가손익</span><strong data-profit></strong></div>
-                            </div>
-                            <div class="portfolio-allocation">
-                                <div class="portfolio-donut" aria-hidden="true"><span></span></div>
-                                <ul class="portfolio-legend"></ul>
-                            </div>
-                            `;
-
-                    const amount = portfolio.marketValue[key];
-                    const profit = portfolio.profitLoss[key];
-                    group.querySelector('[data-value]').textContent = formatPortfolioMoney(amount,currency);
-
-                    const profitLabel = group.querySelector('[data-profit]');
-                    const sign = Number(profit) > 0 ? '+' : '';
-                    profitLabel.textContent = sign + formatPortfolioMoney(profit,currency);
-                    profitLabel.dataset.direction = String(Math.sign(Number(profit)));
-
-                    const holdingsWithValue = holdings.map(holding => ({
-                        name: holding.name,
-                        symbol: holding.symbol,
-                        value: Number(holding.marketValue),
-                    })).filter(holding => Number.isFinite(holding.value) && holding.value > 0)
-                        .sort((a,b) => b.value - a.value);
-
-                    const total = holdingsWithValue.reduce((sum,holding) => sum + holding.value, 0);
-                    const donut = group.querySelector('.portfolio-donut');
-                    const legend = group.querySelector('.portfolio-legend');
-                    donut.firstElementChild.textContent = `${currency} 비중`;
-
-                    const stops = [];
-                    let start = 0;
-
-                    holdingsWithValue.forEach((holding,index) => {
-                        const weight = holding.value / total * 100;
-                        const end = index === holdingsWithValue.length - 1 ? 100 : start + weight;
-                        const color = `hsl(${(220 + index * 55) % 360} 65% 61%)`;
-                        stops.push(`${color} ${start}% ${end}%`);
-                        start = end;
-
-                        const row = document.createElement('li');
-                        const dot = document.createElement('span');
-                        
-                        dot.className = 'portfolio-dot';
-                        dot.style.backgroundColor = color;
-                        dot.setAttribute('aria-hidden','true');
-
-                        const canOpenChart = currency === 'KRW' && /^[A-Z0-9]{6}$/.test(holding.symbol ?? '');
-                        const name = document.createElement(canOpenChart ? 'button' : 'span');
-
-                        if(canOpenChart) {
-                            name.type = 'button';
-                            name.className = 'portfolio-stock-link';
-                            name.addEventListener('click', () => {
-                                stockInput.value = holding.symbol;
-                                selectStock(holding.symbol);
-                            });
-                        }
-                        name.textContent = holding.name;
-                        const percent = document.createElement('strong');
-                        percent.textContent = `${weight.toFixed(1)}%`;
-
-                        row.append(dot, name, percent);
-                        legend.append(row);
-                    });
-
-                    if(stops.length) {
-                        donut.style.background = `conic-gradient(${stops.join(', ')})`;
-                    }else {
-                        const empty = document.createElement('li');
-                        empty.textContent = '평가금액이 있는 종목이 없습니다.';
-                        legend.append(empty);
-                    }
-
-                    account.append(group);
-                }
-                cards.append(account);
-            }
-
-                content.replaceChildren(cards);
-
-                const time = new Date(data.fetchedAt).toLocaleTimeString('ko-KR', {
-                    timeZone: 'Asia/Seoul',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit',
-                });
-                updated.textContent = data.stale ? `마지막 조회 ${time}` : `조회 ${time}`;
-
-                status.textContent = data.stale
-                    ? '조회 요청이 많아 마지막 결과를 표시합니다.'
-                    : data.portfolios.length
-                        ? ''
-                        : '조회할 수 있는 종합매매 계좌가 없습니다.';
-            } catch (error) {
-                status.textContent = error.message || '포트폴리오를 불러오지 못했습니다.';
-            } finally {
-                refresh.disabled = false;
-            }
-        }
-
             async function loadStockNewsCard() {
                 const status = document.getElementById('stock-news-status');
                 const list = document.getElementById('stock-news-list');
@@ -4284,131 +3912,239 @@
                 }
             }
 
-            document.getElementById('portfolio-refresh').addEventListener('click', loadPortfolioCard);
-            loadPortfolioCard();
             loadStockNewsCard();
 
-            const orderQuantity = document.getElementById('order-quantity');
-            const orderPrice = document.getElementById('order-price');
-            const orderTotal = document.getElementById('order-total');
-            const orderCard = document.getElementById('order-ticket');
-            const orderSides = orderCard.querySelectorAll('[data-order-side]');
-            let orderSide = '매수';
-
-            const orderBudget = document.getElementById('order-budget');
-            const orderModes = orderCard.querySelectorAll('[data-order-mode]');
-            const orderQuickButtons = orderCard.querySelectorAll('[data-order-share]');
-            let orderMode = 'limit';
-
-            function getOrderPreviewPrice() {
-                return orderMode === 'market'
-                    ? Number(orderPrice.dataset.quote)
-                    : orderPrice.valueAsNumber;
-            }
-
-            function updateOrderPreview() {
-                const market = orderMode === 'market';
-                const quantity = orderQuantity.valueAsNumber;
-                const price = getOrderPreviewPrice();
-                const budget = orderBudget.valueAsNumber;
-                const total = quantity * price;
-                const hasPrice = Number.isSafeInteger(price) && price > 0;
-                const hasBudget = Number.isSafeInteger(budget) && budget > 0;
-                const vaild = hasPrice && Number.isSafeInteger(quantity)
-                    && quantity > 0 && Number.isSafeInteger(total);
-
-                    orderPrice.disabled = market;
-                    const marketNote = document.getElementById('market-preview-note');
-                    marketNote.hidden = !market;
-                    marketNote.textContent = hasPrice
-                        ? `계산 기준가 ${price.toLocaleString('ko-KR')}원`
-                        : '차트 가격을 기다리는 중';
-                    orderUseQuote.disabled = market || !(Number(orderPrice.dataset.quote) > 0);
-
-                    for ( const button of orderCard.querySelectorAll('[data-target="order-price"]')) {
-                        button.disabled = market;
-                    }
-
-                    for (const button of orderQuickButtons) {
-                        button.disabled = !hasPrice || !hasBudget;
-                    }
-
-                    const mode = market ? '시장가 추정' : '지정가';
-                    orderTotal.textContent = vaild
-                        ? `${orderSide} ${mode} · ${total.toLocaleString('ko-KR')}원`
-                        : `${orderSide} ${mode} · -`;
-            }
-
-            for (const button of orderModes) {
-                button.addEventListener('click', () => {
-                    orderMode = button.dataset.orderMode;
-
-                    for(const option of orderModes) {
-                        option.setAttribute('aria-pressed', String(option === button));
-                    }
-
-                    updateOrderPreview();
-                });
-            }
-
-            orderBudget.addEventListener('input', updateOrderPreview);
-
-            for (const button of orderQuickButtons) {
-                button.addEventListener('click', () => {
-                    const price = getOrderPreviewPrice();
-                    const budget = orderBudget.valueAsNumber;
-                    if (!Number.isSafeInteger(price) || price <= 0
-                        || !Number.isSafeInteger(budget) || budget <= 0) return;
-
-                    const quantity = Math.floor(budget * Number(button.dataset.orderShare) / price);
-                    orderQuantity.value = quantity > 0 ? String(quantity) : '';
-                    updateOrderPreview();
-                });
-            }
-
-            for (const button of orderSides) {
-                button.addEventListener('click', () => {
-                    orderSide = button.dataset.orderSide;
-                    orderCard.dataset.side = orderSide;
-
-                    for (const option of orderSides) {
-                        option.setAttribute('aria-pressed',String(option === button));
-                    }
-
-                    updateOrderPreview();
-                });
-            }
-
-            orderQuantity.addEventListener('input',updateOrderPreview);
-            orderPrice.addEventListener('input', () => {
-                orderPrice.dataset.edited = ' true';
-                updateOrderPreview();
+            const screenerForm = document.getElementById('screener-filters');
+            const screenerStatus = document.getElementById('screener-status');
+            const screenerResults = document.getElementById('screener-results');
+            const screenerMore = document.getElementById('screener-more');
+            const comparisonStatus = document.getElementById('comparison-status');
+            const comparisonResults = document.getElementById('comparison-results');
+            const comparisonChart = document.getElementById('comparison-chart');
+            const comparisonSelection = new Map();
+            const comparisonHistory = new Map();
+            const comparisonColors = ['#7eb8ff', '#f4bd72', '#69ddaa'];
+            const signedRate = new Intl.NumberFormat('ko-KR', {
+                signDisplay: 'exceptZero', maximumFractionDigits: 2,
             });
+            let screenerRows;
+            let filteredStocks = [];
+            let screenerLimit = 8;
+            let comparisonRevision = 0;
+            let screenerLoading = false;
 
-            const orderUseQuote = document.getElementById('order-use-quote');
+            function createScreenerRow(stock, summary, action, onAction, color) {
+                const row = document.createElement('li');
+                row.className = 'screener-row';
 
-            orderUseQuote.addEventListener('click', () => {
-                const price = Number(orderPrice.dataset.quote);
-                if (!Number.isSafeInteger(price) || price <= 0) return;
+                const symbol = document.createElement('button');
+                symbol.type = 'button';
+                symbol.className = 'screener-symbol';
+                symbol.textContent = stock.name + ' (' + stock.code + ')';
+                if (color) symbol.style.color = color;
+                symbol.addEventListener('click', () => {
+                    stockInput.value = stock.code;
+                    selectStock(stock.code);
+                });
 
-                delete orderPrice.dataset.edited;
-                orderPrice.value = String(price);
-                updateOrderPreview();
-            });
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = action;
+                button.setAttribute('aria-label', stock.name + ' ' + action);
+                button.addEventListener('click', onAction);
 
-            for (const button of orderCard.querySelectorAll('[data-step]')) {
-                button.addEventListener('click', () => {
-                    const input = document.getElementById(button.dataset.target);
-                    const current = input.valueAsNumber;
-                    const next = Number.isSafeInteger(current)
-                        ? Math.max(1, current + Number(button.dataset.step))
-                        : 1;
+                const detail = document.createElement('small');
+                detail.textContent = summary;
+                row.append(symbol, button, detail);
+                return row;
+            }
 
-                    if (!Number.isSafeInteger(next)) return;
-                    input.value = String(next);
-                    input.dispatchEvent(new Event('input'));
+            function turnoverLabel(value) {
+                return Number.isFinite(value)
+                    ? (value / 100_000_000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '억원'
+                    : '—';
+            }
+
+            function renderScreenerRows() {
+                screenerResults.replaceChildren(...filteredStocks.slice(0, screenerLimit).map(stock => {
+                    const rate = Number.isFinite(stock.changePct) ? signedRate.format(stock.changePct) + '%' : '—';
+                    const selected = comparisonSelection.has(stock.code);
+                    const row = createScreenerRow(stock, rate + ' · 거래대금 ' + turnoverLabel(stock.turnover),
+                        selected ? '선택 해제' : '비교 추가', () => toggleComparison(stock));
+                    row.querySelector('button:last-of-type').disabled = !selected && comparisonSelection.size >= 3;
+                    return row;
+                }));
+                screenerMore.hidden = filteredStocks.length <= screenerLimit;
+            }
+
+            async function applyScreener() {
+                if (screenerLoading) return;
+
+                try {
+                    if (!screenerRows) {
+                        screenerLoading = true;
+                        screenerStatus.textContent = '종목을 불러오는 중…';
+                        const response = await fetch('/api/stocks');
+                        if (!response.ok) throw new Error('종목을 불러오지 못했습니다. 조건 적용을 눌러 다시 시도하세요.');
+                        const { rows } = await response.json();
+                        screenerRows = rows;
+                    }
+
+                    const market = document.getElementById('screener-market').value;
+                    const turnover = document.getElementById('screener-turnover').valueAsNumber;
+                    const min = document.getElementById('screener-min').valueAsNumber;
+                    const max = document.getElementById('screener-max').valueAsNumber;
+                    screenerLimit = 8;
+
+                    if (min > max) {
+                        filteredStocks = [];
+                        renderScreenerRows();
+                        screenerStatus.textContent = '최소 등락률을 최대 등락률 이하로 입력하세요.';
+                        return;
+                    }
+
+                    filteredStocks = screenerRows.filter(stock =>
+                        (!market || stock.market === market) &&
+                        (!Number.isFinite(turnover) || stock.turnover >= turnover * 100_000_000) &&
+                        (!Number.isFinite(min) || stock.changePct >= min) &&
+                        (!Number.isFinite(max) || stock.changePct <= max)
+                    ).sort((a, b) => (b.turnover || 0) - (a.turnover || 0));
+
+                    screenerStatus.textContent = filteredStocks.length
+                        ? '결과 ' + filteredStocks.length.toLocaleString('ko-KR') + '개 · 거래대금 순'
+                        : '조건에 맞는 종목이 없습니다.';
+                    renderScreenerRows();
+                } catch (error) {
+                    screenerStatus.textContent = error.message;
+                } finally {
+                    screenerLoading = false;
+                }
+            }
+
+            function loadComparisonHistory(code) {
+                if (!comparisonHistory.has(code)) {
+                    const request = fetch('/api/stocks/' + encodeURIComponent(code) + '/history')
+                        .then(async response => {
+                            if (!response.ok) throw new Error('일봉 조회 실패');
+                            const { dailyHistory } = await response.json();
+                            return new Map(dailyHistory
+                                .filter(bar => Number.isFinite(bar.close) && bar.close > 0)
+                                .map(bar => [bar.date, bar]));
+                        }).catch(error => {
+                            comparisonHistory.delete(code);
+                            throw error;
+                        });
+                    comparisonHistory.set(code, request);
+                }
+                return comparisonHistory.get(code);
+            }
+
+            function drawComparison(series) {
+                comparisonChart.hidden = series.length === 0;
+                if (!series.length) return;
+                const ctx = comparisonChart.getContext('2d');
+                const { width, height } = comparisonChart;
+                const left = 10, right = width - 47, top = 14, bottom = height - 14;
+                const values = series.flatMap(item => item.values);
+                const min = Math.min(99, ...values);
+                const max = Math.max(101, ...values);
+                const toY = value => bottom - (value - min) / (max - min) * (bottom - top);
+
+                ctx.clearRect(0, 0, width, height);
+                ctx.font = '12px sans-serif';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#aab8d1';
+                ctx.strokeStyle = '#304158';
+                for (const tick of [max, 100, min]) {
+                    const y = toY(tick);
+                    ctx.beginPath();
+                    ctx.moveTo(left, y);
+                    ctx.lineTo(right, y);
+                    ctx.stroke();
+                    ctx.fillText(tick.toFixed(1), right + 5, y);
+                }
+
+                series.forEach(({ values, color }) => {
+                    ctx.beginPath();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2;
+                    values.forEach((value, index) => {
+                        const x = left + index * (right - left) / (values.length - 1);
+                        if (index === 0) ctx.moveTo(x, toY(value));
+                        else ctx.lineTo(x, toY(value));
+                    });
+                    ctx.stroke();
                 });
             }
+
+            function toggleComparison(stock) {
+                if (comparisonSelection.has(stock.code)) comparisonSelection.delete(stock.code);
+                else if (comparisonSelection.size < 3) comparisonSelection.set(stock.code, stock);
+
+                renderScreenerRows();
+                renderComparison();
+            }
+
+            async function renderComparison() {
+                const revision = ++comparisonRevision;
+                const stocks = [...comparisonSelection.values()];
+                drawComparison([]);
+                comparisonResults.replaceChildren(...stocks.map(stock =>
+                    createScreenerRow(stock, '일봉을 불러오는 중…', '제거', () => toggleComparison(stock))));
+
+                if (!stocks.length) {
+                    comparisonStatus.textContent = '스크리너에서 비교할 종목을 최대 3개 선택하세요.';
+                    return;
+                }
+
+                comparisonStatus.textContent = '공통 거래일을 확인하는 중…';
+                const settled = await Promise.allSettled(stocks.map(stock => loadComparisonHistory(stock.code)));
+                if (revision !== comparisonRevision) return;
+
+                const available = settled.filter(result => result.status === 'fulfilled').map(result => result.value);
+                const dates = available.length ? [...available[0].keys()].sort()
+                    .filter(date => available.every(bars => bars.has(date))).slice(-21) : [];
+                const ready = dates.length >= 2;
+                const series = [];
+
+                comparisonResults.replaceChildren(...stocks.map((stock, index) => {
+                    const result = settled[index];
+                    const color = comparisonColors[index];
+                    const remove = () => toggleComparison(stock);
+                    if (result.status !== 'fulfilled') return createScreenerRow(stock, '일봉 조회 실패', '제거', remove);
+                    if (!ready) return createScreenerRow(stock, '공통 거래일이 부족합니다.', '제거', remove);
+
+                    const bars = dates.map(date => result.value.get(date));
+                    const base = bars[0].close;
+                    const values = bars.map(bar => bar.close / base * 100);
+                    const high = Math.max(...bars.map(bar => Number.isFinite(bar.high) ? bar.high : bar.close));
+                    const low = Math.min(...bars.map(bar => Number.isFinite(bar.low) ? bar.low : bar.close));
+                    series.push({ values, color });
+                    const summary = '수익률 ' + signedRate.format(values.at(-1) - 100) + '% · 거래대금 '
+                        + turnoverLabel(stock.turnover) + ' · 고가 ' + high.toLocaleString('ko-KR')
+                        + '원 · 저가 ' + low.toLocaleString('ko-KR') + '원';
+                    return createScreenerRow(stock, summary, '제거', remove, color);
+                }));
+
+                comparisonStatus.textContent = ready
+                    ? dates[0].slice(4, 6) + '/' + dates[0].slice(6) + '–'
+                        + dates.at(-1).slice(4, 6) + '/' + dates.at(-1).slice(6)
+                        + ' · 첫날 100 · 공통 거래일 종가 기준'
+                        + (available.length < stocks.length ? ' · 일부 조회 실패' : '')
+                    : '비교선을 그릴 일봉이 부족합니다.';
+                drawComparison(series);
+            }
+
+            screenerForm.addEventListener('submit', event => {
+                event.preventDefault();
+                applyScreener();
+            });
+            screenerForm.addEventListener('reset', () => queueMicrotask(applyScreener));
+            screenerMore.addEventListener('click', () => {
+                screenerLimit += 8;
+                renderScreenerRows();
+            });
+            applyScreener();
 
             function renderStockScore(history = [], loading = false) {
                 const value = document.getElementById('stock-score-value');

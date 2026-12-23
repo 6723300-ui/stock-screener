@@ -74,96 +74,9 @@ const stockDetails = {
     },
 };
 
-let portfoliosSnapshot;
-let portfolioRequest;
-let portfoliosRetryAt = 0;
-
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-
-  if (req.method === 'GET' && url.pathname === '/api/portfolio') {
-    res.setHeader('Cache-Control', 'no-store');
-
-    if(!['127.0.0.1:3000','localhost:3000'].includes(req.headers.host)) {
-        res.statusCode =403;
-        return res.end(JSON.stringify({error: '로컬 주소에서만 조회할 수 있습니다.'}));
-    }
-
-    function sendFailure(error) {
-        if (Date.now() < portfoliosRetryAt) {
-            if(portfoliosSnapshot) {
-                return res.end(JSON.stringify({ ...portfoliosSnapshot, stale: true }));
-            }
-
-            res.statusCode = 429;
-            res.setHeader('Retry-After', String(Math.ceil((portfoliosRetryAt - Date.now()) / 1000)));
-            return res.end(JSON.stringify({ error: '조회 요청이 많습니다. 잠시 후 다시 눌러 주세요.'}));
-        }
-
-        console.error('포트폴리오 조회 실패', error.message);
-        res.statusCode = 502;
-        return res.end(JSON.stringify({ error: '토스증권 계좌를 불러오지 못했습니다.' }));
-    }
-
-    if(Date.now() < portfoliosRetryAt) return sendFailure();
-    if(portfoliosSnapshot && Date.now() - portfoliosSnapshot.fetchedAt < 20_000) {
-        return res.end(JSON.stringify(portfoliosSnapshot));
-    }
-
-    portfolioRequest ??= (async () => {
-        const token = await getTossAccessToken();
-
-        async function readToss(path, extraHeaders = {}) {
-            const response = await fetch('https://openapi.tossinvest.com' + path, {
-                headers: { Authorization: 'Bearer ' + token, ...extraHeaders },
-                signal: AbortSignal.timeout(8000),
-            });
-
-            if (response.status === 429) portfoliosRetryAt = Date.now() + 60_000;
-            if (!response.ok) throw new Error(`토스증권 HTTP ${response.status}`);
-
-            const { result } = await response.json();
-            return result;
-        }
-
-        const accounts = await readToss('/api/v1/accounts');
-        const brokerageAccounts = accounts.filter(account => account.accountType === 'BROKERAGE');
-        const portfolios = [];
-
-        for (const [index, account] of brokerageAccounts.entries()) {
-            const holdings = await readToss('/api/v1/holdings', {
-                'X-Tossinvest-Account': String(account.accountSeq),
-            });
-
-            portfolios.push({
-                name: `종합매매 계좌 ${index + 1}`,
-                marketValue: holdings.marketValue.amount,
-                profitLoss: holdings.profitLoss.amount,
-                items: holdings.items.map(item => ({
-                    symbol: item.symbol,
-                    name: item.name,
-                    quantity: item.quantity,
-                    currency: item.currency,
-                    marketValue: item.marketValue.amount,
-                })),
-            });
-        }
-
-        portfoliosSnapshot = { portfolios, fetchedAt: Date.now() };
-        return portfoliosSnapshot;
-    })().finally(() => {
-    portfolioRequest = undefined;
-    });
-
-    try {
-        return res.end(JSON.stringify(await portfolioRequest));
-    } catch (error) {
-        return sendFailure(error);
-    }
-}
-
-
 
   if(req.method === 'GET' && url.pathname === '/api/sector-trends') {
     try {
