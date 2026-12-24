@@ -109,7 +109,7 @@ export async function fetchTossDailyHistory(code) {
   url.search = new URLSearchParams({
     symbol: code,
     interval: '1d',
-    count: '62',
+    count: '200',
     adjusted: 'false',
   });
 
@@ -152,7 +152,6 @@ export async function fetchTossDailyHistory(code) {
 
   return [...history.values()]
       .sort((a,b) => a.date.localeCompare(b.date))
-      .slice(-60);
 }
 
 export async function fetchTossLatesPrice(code) {

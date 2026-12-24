@@ -1129,6 +1129,11 @@
 
         .daily-chart-plot #chart {
             display: block;
+            cursor: grab;
+            touch-action: pan-y;
+        }
+        .daily-chart-plot #chart:active {
+            cursor: grabbing;
         }
 
         #daily-candle-guide {
@@ -1919,6 +1924,62 @@
                 margin-left: 0;
             }
         }
+
+        .screener-search,
+        #screener-direct {
+            grid-column: 1 / -1;
+        }
+
+        #screener-direct[hidden] {
+            display: none;
+        }
+
+        #screener-picked {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #25324a;
+        }
+
+        #screener-picked h3 {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        #screener-picked-list button {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
+
+        #screener-picked h3 {
+            margin: 0 0 8px;
+            font-size: 0.8rem;
+        }
+
+        #screener-picked-list {
+            display: grid;
+            gap: 6px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        #screener-picked-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        #screener-picked-list button {
+            flex-shrink: 0;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
     </style>
     </head>
     <body>
@@ -2144,10 +2205,20 @@
                     </label>
                     <button type="submit">조건 적용</button>
                     <button type="reset">초기화</button>
+                    <label class="screener-search">
+                        종목명 또는 코드
+                        <input id="screener-query" type="search"
+                            placeholder="예시 현대차, 005380" autocomplete="off">
+                    </label>
+                    <button id="screener-direct" type="button" hidden>예시로 비교</button>
                 </form>
                 <p id="screener-status" role="status">종목을 불러오는 중…</p>
                 <ul id="screener-results" class="dashboard-card-list"></ul>
                 <button type="button" id="screener-more" hidden>결과 더 보기</button>
+                <div id="screener-picked" hidden>
+                    <h3>추가한 종목</h3>
+                    <ul id="screener-picked-list"></ul>
+                </div>
             </section>
             <section aria-labelledby="comparison-title">
                 <h2 id="comparison-title">종목 비교</h2>
@@ -2227,6 +2298,13 @@
             let chartRequest;
             let liveSource;
 
+            function wheelChartSize(current, total, deltaY) {
+                const size = Math.min(current, total);
+                const step = Math.max(1, Math.round(size * 0.2));
+                const next = deltaY < 0 ? size - step : size + step;
+                return Math.max(Math.min(8, total), Math.min(total, next));
+            }
+
             function loadLiveChart(code, onTrade) {
                 liveSource?.close();
 
@@ -2267,6 +2345,10 @@
                     if (liveSource === source) status.textContent = code + ' 실시간 연결이 끊겼습니다.';
                     });
 
+                    let liveEnd = null;
+                    let liveZoomSize = null;
+                    const liveLimit = () => liveZoomSize
+                        ?? (Number(interval.value) ? Number(liveRange.value) : 0);
                     function draw() {
                        const minutes = Number(interval.value);
                        const allPoints = minutes === 0
@@ -2274,9 +2356,10 @@
                             : [...bucketsByInterval.get(minutes).values()]
                                 .sort((a,b) => a.start - b.start);
 
-                        const limit = Number(liveRange.value);
-                        const points = minutes > 0 && limit > 0
-                            ? allPoints.slice(-limit)
+                        const limit = liveLimit();
+                        const end = Math.min(liveEnd ?? allPoints.length, allPoints.length);
+                        const points = limit > 0
+                            ? allPoints.slice(Math.max(0,end - limit), end)
                             : allPoints;
 
                         const rangeText = minutes > 0 && allPoints.length > 0
@@ -2503,6 +2586,9 @@
                      }
 
                     async function changeInterval() {
+                        liveZoomSize = null;
+                        liveEnd = null;
+                        liveDrag = null;
                         hoverX = undefined;
                         hoverStatus.textContent = '';
                         liveRange.disabled = interval.value === '0';
@@ -2546,27 +2632,103 @@
                     let hoverX;
                     hoverStatus.textContent = '';
 
-                    canvas.onpointermove = event => {
+                    let liveDrag = null;
+
+                    function updateLiveHover(event) {
                         const rect = canvas.getBoundingClientRect();
                         if (!rect.width) return;
-                        
+
                         hoverX = (event.clientX - rect.left) * canvas.width / rect.width;
                         scheduleDraw();
+                    }
+
+                    canvas.onpointerdown = event => {
+                        if(event.button !== 0 || liveDrag) return;
+                        updateLiveHover(event);
+
+                        const minutes = Number(interval.value);
+                        const limit = liveLimit();
+                        if (!minutes || !limit) return;
+
+                        const total = bucketsByInterval.get(minutes).size;
+                        if(total <= limit) return;
+
+                        const { width }= canvas.getBoundingClientRect();
+                        if(!width || hoverX < 14 || hoverX > canvas.width - 84) return;
+
+                        liveDrag = {
+                            pointerId: event.pointerId,
+                            startX: event.clientX,
+                            end: liveEnd ?? total,
+                            pixelsPerBar: width * (canvas.width - 98) / canvas.width / limit,
+                        };
+
+                        canvas.setPointerCapture(event.pointerId);
                     };
 
-                    canvas.onpointerdown = canvas.onpointermove;
-                    canvas.onpointerleave = event => {
-                        if (event.pointerType === 'touch') return;
+                    canvas.onpointermove = event => {
+                        if(!liveDrag) {
+                            updateLiveHover(event);
+                            return;
+                        }
+                        if (event.pointerId !== liveDrag.pointerId) return;
 
-                        hoverX = undefined;
-                        hoverStatus.textContent = '';
-                        scheduleDraw();
-                    };
+                        const minutes = Number(interval.value);
+                        const limit = liveLimit();
+                        if (!minutes || !limit) return;
 
-                    liveRange.onchange = () => {
-                        hoverX = undefined;
-                        scheduleDraw();
-                    };
+                    const total = bucketsByInterval.get(minutes).size;
+                    const moved = Math.trunc(
+                        (event.clientX - liveDrag.startX) / liveDrag.pixelsPerBar
+                    );
+                    if (moved === 0 && liveEnd === null) return;
+
+                    const end = Math.min(total, Math.max(limit, liveDrag.end - moved));
+                    liveEnd = end === total ? null : end;
+                    hoverX = undefined;
+                    scheduleDraw();
+                };
+
+                function finishLiveDrag(event) {
+                    if (event.pointerId === liveDrag?.pointerId) liveDrag = null;
+                }
+
+                canvas.onpointerup = finishLiveDrag;
+                canvas.onpointercancel = finishLiveDrag;
+                canvas.onlostpointercapture = finishLiveDrag;
+                canvas.onpointerleave = event => {
+                    if(liveDrag || event.pointerType === 'touch') return;
+                    hoverX = undefined;
+                    hoverStatus.textContent = '';
+                    scheduleDraw();
+                };
+
+                canvas.onwheel = event => {
+                    if(liveDrag || !event.deltaY) return;
+
+                    const minutes = Number(interval.value);
+                    const total = minutes ? bucketsByInterval.get(minutes).size : trades.length;
+                    if(!total) return;
+
+                    event.preventDefault();
+                    liveZoomSize = wheelChartSize(liveLimit() || total, total, event.deltaY);
+
+                    if (liveEnd !== null) {
+                        liveEnd = Math.min(total, Math.max(liveEnd, liveZoomSize));
+                    }
+
+                    hoverX = undefined;
+                    scheduleDraw();
+                };
+
+                liveRange.onchange = () => {
+                    liveZoomSize = null;
+                    liveEnd = null;
+                    liveDrag = null;
+                    hoverX = undefined;
+                    scheduleDraw();
+                };
+
 
                     interval.onchange = changeInterval;
                     if (!document.getElementById('live-view').hidden) changeInterval();
@@ -2677,6 +2839,7 @@
                 canvas.onpointermove = null;
                 canvas.onpointerdown = null;
                 canvas.onpointerleave = null;
+                canvas.onwheel = null;
                 canvas.onkeydown = null;
                 ctx.clearRect(0,0,canvas.width, canvas.height);
 
@@ -2703,7 +2866,10 @@
 
                     closePrice.textContent = price.toLocaleString('ko-KR') + '원';
 
-                    const reference = livePrice === undefined ? previousClose : baseClose;
+                    const reference = document.body.dataset.marketDemo === 'true'
+                        || livePrice === undefined
+                        ? previousClose
+                        : baseClose;
                     if (!Number.isFinite(reference) || reference <= 0 ) return;
 
                     const difference = price - reference;
@@ -2843,7 +3009,7 @@
                     }
                     if (history.length === 0) throw new Error('차트에 필요한 일봉이 부족합니다.');
 
-                    function drawDailyChart(history) {
+                    function drawDailyChart(history, offset) {
                         ctx.clearRect(0,0, canvas.width,canvas.height);
 
                     const hasCandle = ({open, high, low, close }) =>
@@ -2973,7 +3139,6 @@
                     });
 
                     const allBars = dailyHistory.length ? dailyHistory : history;
-                    const offset = allBars.length - history.length;
 
                     ctx.save();
                     ctx.beginPath();
@@ -2986,7 +3151,7 @@
                         const toggle = document.getElementById('daily-ma-' + period);
                         const value = document.getElementById('daily-ma-value-' + period);
 
-                        if (allBars.length < period) {
+                        if (offset + history.length < period) {
                             value.textContent = '-';
                             continue;
                         }
@@ -3113,16 +3278,17 @@
                     };
 
                     document.getElementById('daily-latest-bar').onclick =() => {
-                        showCandle(latestBar);
+                        dailyOffset = 0;
+                        redrawDailyChart();
                     };
 
                     dailyBarNav.hidden = false;
 
                     showCandle(latestBar);
 
-                    canvas.onpointermove = event => {
+                    function showPointerCandle(event) {
                         const rect = canvas.getBoundingClientRect();
-                        if(!rect.width) return;
+                        if (!rect.width || !rect.height) return;
 
                         const x = (event.clientX - rect.left) * canvas.width / rect.width;
                         const y = (event.clientY - rect.top) * canvas.height / rect.height;
@@ -3132,13 +3298,58 @@
                             return;
                         }
 
-                        const index = Math.min(history.length - 1,Math.floor((x-left) / step));
-                        showCandle(history[index],y);
+                        const index = Math.min(history.length - 1,Math.floor((x - left) / step));
+                        showCandle(history[index], y);
+                    }
+
+                    canvas.onpointerdown = event => {
+                        if (event.button !== 0 || dailyDrag) return;
+
+                        const rect = canvas.getBoundingClientRect();
+                        if(!rect.width) return;
+                        const x = (event.clientX - rect.left) * canvas.width / rect.width;
+                        if(x < left || x > right) return;
+
+                        dailyDrag = {
+                            pointerId: event.pointerId,
+                            startX: event.clientX,
+                            startOffset: dailyOffset,
+                            pixelsPerBar: step * rect.width / canvas.width,
+                        };
+                        canvas.setPointerCapture(event.pointerId);
+                        showPointerCandle(event);
                     };
 
-                    canvas.onpointerdown = canvas.onpointermove;
+                    canvas.onpointermove = event => {
+                        if(!dailyDrag) {
+                            showPointerCandle(event);
+                            return;
+                        }
+
+                        if(event.pointerId !== dailyDrag.pointerId) return;
+
+                        const moved = Math.trunc(
+                            (event.clientX - dailyDrag.startX) / dailyDrag.pixelsPerBar
+                        );
+                        const maxOffset = Math.max(0, fullBars.length -dailySize());
+                        const nextOffset = Math.max(
+                            0, Math.min(maxOffset, dailyDrag.startOffset + moved)
+                        );
+                        if (nextOffset === dailyOffset) return;
+
+                        dailyOffset = nextOffset;
+                        redrawDailyChart();
+                    };
+
+                    function finishDrag(event) {
+                        if (event.pointerId === dailyDrag?.pointerId) dailyDrag = null;
+                    }
+
+                    canvas.onpointerup = finishDrag;
+                    canvas.onpointercancel = finishDrag;
+                    canvas.onlostpointercapture = finishDrag;
                     canvas.onpointerleave = event => {
-                        if (event.pointerType !== 'touch') showCandle(latestBar);
+                        if (!dailyDrag && event.pointerType !== 'touch') showCandle(latestBar);
                     };
 
                     canvas.onkeydown = event => {
@@ -3169,6 +3380,11 @@
                 const rangeSelect = document.getElementById('daily-range');
                 const fullBars = dailyHistory.length ? dailyHistory : history;
 
+                let dailyOffset = 0;
+                let dailyDrag = null;
+                let dailyZoomSize = null;
+                const dailySize = () => dailyZoomSize ?? Number(rangeSelect.value);
+
                 try {
                     rangeSelect.value = localStorage.getItem('daily-range') === '30'
                         ? '30' : '60';
@@ -3177,10 +3393,18 @@
                 function redrawDailyChart() {
                     if (request.signal.aborted) return;
 
-                    const bars = fullBars.slice(-Number(rangeSelect.value));
-                    drawDailyChart(bars);
+                    const size = dailySize();
+                    const maxOffset = Math.max(0, fullBars.length - size);
+                    dailyOffset = Math.min(dailyOffset, maxOffset);
 
-                    const period = '최근 ' + bars.length + '거래일';
+                    const end = fullBars.length - dailyOffset;
+                    const start = Math.max(0, end - size);
+                    const bars = fullBars.slice(start, end);
+                    if (!bars.length) return;
+
+                    drawDailyChart(bars, start);
+
+                    const period = (dailyOffset ? '과거 ' : '최근 ') + bars.length + '거래일';
                     const monthDay = date => date.slice(4,6) + '/' + date.slice(6);
                     const firstDay = monthDay(bars[0].date);
                     const lastDay = monthDay(bars.at(-1).date);
@@ -3206,7 +3430,16 @@
                         dailyRangeStats.hidden = false;
                 }
 
+                canvas.onwheel = event => {
+                    if(request.signal.aborted || dailyDrag || !event.deltaY || !fullBars.length) return;
+
+                    event.preventDefault();
+                    dailyZoomSize = wheelChartSize(dailySize(), fullBars.length, event.deltaY);
+                    redrawDailyChart();
+                }
+
                 rangeSelect.onchange = () => {
+                    dailyZoomSize = null;
                     try {
                         localStorage.setItem('daily-range', rangeSelect.value);
                     } catch {}
@@ -3915,6 +4148,8 @@
             loadStockNewsCard();
 
             const screenerForm = document.getElementById('screener-filters');
+            const screenerQuery = document.getElementById('screener-query');
+            const screenerDirect = document.getElementById('screener-direct');
             const screenerStatus = document.getElementById('screener-status');
             const screenerResults = document.getElementById('screener-results');
             const screenerMore = document.getElementById('screener-more');
@@ -3965,6 +4200,17 @@
                     : '—';
             }
 
+            function getDirectDemoCode() {
+                const code = screenerQuery.value.trim().toUpperCase();
+
+                if(document.body.dataset.marketDemo !== 'true' || !screenerRows
+                    || !/^[A-Z0-9]{6}$/.test(code)
+                    || screenerRows.some(stock => stock.code === code)
+                    || comparisonSelection.has(code)) return '';
+
+                return code;
+            }
+
             function renderScreenerRows() {
                 screenerResults.replaceChildren(...filteredStocks.slice(0, screenerLimit).map(stock => {
                     const rate = Number.isFinite(stock.changePct) ? signedRate.format(stock.changePct) + '%' : '—';
@@ -3975,6 +4221,13 @@
                     return row;
                 }));
                 screenerMore.hidden = filteredStocks.length <= screenerLimit;
+                const demoCode = getDirectDemoCode();
+                screenerDirect.hidden = !demoCode;
+                screenerDirect.disabled = comparisonSelection.size >= 3;
+
+                if (demoCode) {
+                    screenerDirect.textContent = `${demoCode} 예시로 비교`;
+                }
             }
 
             async function applyScreener() {
@@ -4003,7 +4256,15 @@
                         return;
                     }
 
+                    const query = screenerQuery.value.trim().toUpperCase();
+                    if(!query) {
+                        filteredStocks = [];
+                        renderScreenerRows();
+                        screenerStatus.textContent = '비교할 종목명 또는 코드를 입력하세요.';
+                        return;
+                    }
                     filteredStocks = screenerRows.filter(stock =>
+                        (stock.name.toUpperCase().includes(query) || stock.code.includes(query)) &&
                         (!market || stock.market === market) &&
                         (!Number.isFinite(turnover) || stock.turnover >= turnover * 100_000_000) &&
                         (!Number.isFinite(min) || stock.changePct >= min) &&
@@ -4078,10 +4339,34 @@
             }
 
             function toggleComparison(stock) {
-                if (comparisonSelection.has(stock.code)) comparisonSelection.delete(stock.code);
-                else if (comparisonSelection.size < 3) comparisonSelection.set(stock.code, stock);
+                if (comparisonSelection.has(stock.code)) {
+                    comparisonSelection.delete(stock.code);
+                } else if (comparisonSelection.size < 3) {
+                    comparisonSelection.set(stock.code, stock);
+                    screenerQuery.value = '';
+                }
 
-                renderScreenerRows();
+                const picked = document.getElementById('screener-picked');
+                const list = document.getElementById('screener-picked-list');
+
+                picked.hidden = comparisonSelection.size === 0;
+                list.replaceChildren(...Array.from(comparisonSelection.values(), item => {
+                    const row = document.createElement('li');
+
+                    const label = document.createElement('span');
+                    label.textContent = `${item.name} (${item.code})`;
+
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.textContent = '삭제';
+                    remove.setAttribute('aria-label', `${item.name} 비교에서 삭제`);
+                    remove.addEventListener('click', () => toggleComparison(item));
+
+                    row.append(label, remove);
+                    return row;
+                }));
+
+                applyScreener();
                 renderComparison();
             }
 
@@ -4139,6 +4424,15 @@
                 event.preventDefault();
                 applyScreener();
             });
+            screenerQuery.addEventListener('input', applyScreener);
+
+            screenerDirect.addEventListener('click', () => {
+                const code = getDirectDemoCode();
+                if (!code || comparisonSelection.size >= 3) return;
+
+                toggleComparison({ code, name: '예시 종목' });
+            });
+
             screenerForm.addEventListener('reset', () => queueMicrotask(applyScreener));
             screenerMore.addEventListener('click', () => {
                 screenerLimit += 8;
