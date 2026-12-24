@@ -64,20 +64,6 @@ node --env-file=.env --watch server.mjs
 
 [개인용 로컬 대시보드](http://127.0.0.1:3000/)를 엽니다. 국내 종목 목록·지수에는 KRX 데이터, 일봉·분봉·체결에는 토스증권 시세, 미국 지수에는 FRED를 사용합니다. 종목별 일봉은 최대 200개를 요청합니다. 뉴스 카드는 연합뉴스 마켓+ RSS의 제목·발행 시각과 원문 링크를 표시합니다. [KRX Open API](https://openapi.krx.co.kr/) · [토스증권 Open API](https://developers.tossinvest.com/) · [연합뉴스 RSS](https://www.yna.co.kr/rss/index?site=footer_rss)
 
-## 공개 데모 배포
-
-Render에서 GitHub 저장소를 연결하고 Node Web Service를 만듭니다.
-
-| 설정 | 값 |
-| --- | --- |
-| Branch | `main` |
-| Build Command | `node --check demo-server.mjs` |
-| Start Command | `node demo-server.mjs` |
-| Health Check Path | `/health` |
-| Environment Variables | 비워 둡니다 |
-
-공개 데모 서버는 `PORT` 환경 변수가 있을 때 외부 요청을 받을 주소에 바인딩합니다. 공개 URL은 Render가 발급합니다. [Render Web Service 문서](https://render.com/docs/web-services)
-
 ## 파일 구성
 
 | 파일 | 역할 |
