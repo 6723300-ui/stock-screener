@@ -219,17 +219,34 @@ const server = createServer((req, res) => {
       return;
     }
     case 'history': {
-      const forecasts = [1, 5].map(horizon => ({
-        horizon, predictedClose: Math.round(baseClose * (1 + horizon * 0.004)),
-        changePct: horizon * 0.4,
-      }));
-      const recentForecasts = dailyHistory.slice(-5).reverse().map((bar, i) => ({
-        date: bar.date, horizon: 1, predictedChangePct: 0.4,
-        actualChangePct: (bar.close / dailyHistory.at(-i - 2).close - 1) * 100,
-      }));
+      function predict(bars, horizon) {
+        const firstClose = bars[0].close;
+        const lastClose = bars.at(-1).close;
+        const dailyFactor = (lastClose / firstClose) ** (1 / (bars.length - 1));
+        const predictedClose = Math.round(lastClose * dailyFactor ** horizon);
+        const changePct = (predictedClose / lastClose - 1) * 100;
+
+        return { horizon, predictedClose, changePct: Number(changePct.toFixed(2)) };
+      }
+
+      const history = dailyHistory.slice(-5);
+      const forecasts = [1, 5].map(horizon => predict(history,horizon));
+
+      const recentForecasts = dailyHistory.slice(-5).map((bar, index) => {
+        const targetIndex = dailyHistory.length - 5 + index;
+        const pastBars = dailyHistory.slice(targetIndex - 5, targetIndex);
+        const previousClose = pastBars.at(-1).close;
+
+        return {
+          date: bar.date,
+          horizon: 1,
+          predictedChangePct: predict(pastBars, 1).changePct,
+          actualChangePct: (bar.close / previousClose - 1) * 100,
+        };
+      }).reverse();
+
       return json(res, {
-        code: row.code, name: row.name, baseClose, dailyHistory,
-        history: dailyHistory.slice(-5), forecasts, recentForecasts,
+        code: row.code, name: row.name, baseClose, dailyHistory, history, forecasts, recentForecasts,
       });
     }
     default:
