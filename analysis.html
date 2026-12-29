@@ -57,11 +57,133 @@
     .panel { padding: 15px; }
     .result-table :is(td, th) { font-size: 13px; padding: 8px 4px; }
   }
+  
+  body {
+    background: radial-gradient(ellipse at 80% 0%, #173461, transparent 48rem), #080f20;
+  }
+
+  main {
+    max-width: 1340px;
+    padding: clamp(12px, 2vw, 26px);
+  }
+
+  header {
+    justify-content: flex-end;
+    font-size: .78rem;
+    padding-bottom: 8px;
+  }
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 0 0 11px;
+    padding: clamp(18px, 2.8vw, 32px);
+    border: 1px solid #345584;
+    border-left-color: #67d8ee;
+    border-radius: 15px;
+    background: linear-gradient(115deg, #0b1930 10%, #182f5b 65%, #0a172e);
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -8%;
+    bottom: -145%;
+    width: 60%;
+    height:210%;
+    border: 1px solid #65b9ff80;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at top, #2759a6, transparent 66%);
+    box-shadow: 0 -8px 36px #508fff50;
+    transform: rotate(-12deg);
+    pointer-events: none;
+  }
+
+  .hero h1 {
+    font-size: clamp(26px, 4vw, 42px);
+  }
+
+  .tabs button {
+    flex: 1 0 auto;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .tabs button:hover {
+    background: #172e50;
+  }
+
+  .tabs button[aria-pressed="true"] {
+    color: #fff;
+    border-color: #719dff;
+    background: linear-gradient(180deg,#3266c7,#20478e);
+    box-shadow: inset 0 1px 8px #83b4ff45;
+  }
+
+  #key-info:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) minmax(0,.98fr);
+    gap: 11px;
+  }
+
+  .panel {
+    min-width: 0;
+    margin: 0 0 12px;
+    padding: 16px;
+    border: 1px solid #263e63;
+    border-radius: 12px;
+    background: linear-gradient(145deg,#12233e,#0d192e);
+  }
+
+  .profile-metrics {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .quick-card .metrics {
+    grid-template-columns: minmax(0,1fr);
+    gap: 0;
+  }
+
+  .quick-card .metrics > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border: 0;
+    border-bottom: 1px solid #263e63;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .quick-card dd {
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .mix li:nth-child(2) progress { accent-color: #78a9ff; }
+  .mix li:nth-child(3) progress { accent-color: #b6a3ff; }
+  .mix li:nth-child(4) progress { accent-color: #ffc895; }
+
+  @media (max-width: 1000px) {
+    #key-info:not([hidden]) {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .quick-card { grid-column: 1/-1;}
+  }
+  
+  @media (max-width: 660px) {
+    #key-info:not([hidden]) {grid-template-columns: minmax(0,1fr);}
+  }
 </style>
 <body data-mode="live">
 <main>
   <header>
-    <a href="/#market-gauge-title" target="_top">← 스크리너로 돌아가기</a>
     <p id="source-label"></p>
   </header>
   <div class="hero">
@@ -89,6 +211,11 @@
       <p id="mix-source" role="status"></p>
       <ul class="mix" id="sales-mix"></ul>
       <p class="notes"><a id="profile-filing" hidden target="_blank" rel="noopener noreferrer">사업보고서에서 사업 내용 보기 ↗</a></p>
+    </div>
+    <div class="panel quick-card">
+      <h2>실적 · 배당 요약</h2>
+      <p>연간 실적과 보통주 배당</p>
+      <dl class="metrics" id="quick-metrics"></dl>
     </div>
   </section>
   <section id="overview" aria-labelledby="overview-title" hidden>
@@ -313,6 +440,12 @@
     }));
 
     const div = f?.dividends;
+    metrics('quick-metrics', [
+      ['연간 매출', money(f?.revenue)],
+      ['영업이익률',percent(pct(f?.operatingProfit,f?.revenue))],
+      ['주당 현금배당금', won(div?.annualDps)],
+      ['공시 배당수익률', percent(div?.reportedYield)],
+    ]);
     const hasDividends = [div?.annualDps, div?.previousDps, div?.reportedYield].some(valid);
     el('dividend-source').textContent = hasDividends
       ? (demo ? '합성 배당 예시' : 'OpenDART 공시 기준 · ' + f.period)
