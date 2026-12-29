@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { handleAnalysisRequest } from './analysis.mjs';
 
 const symbols = [
   ['005930', '삼성전자', 78000, 'KOSPI'],
@@ -99,7 +100,8 @@ function json(res, body, status = 200) {
   res.end(JSON.stringify(body));
 }
 
-const server = createServer((req, res) => {
+const server = createServer(async (req, res) => {
+  if (await handleAnalysisRequest(req, res, { demo: true })) return;
   const url = new URL(req.url, 'http://localhost');
   const { pathname } = url;
 

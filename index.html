@@ -1980,6 +1980,32 @@
             padding: 4px 8px;
             font-size: 0.75rem;
         }
+        
+        body.analysis-open {
+            grid-template-columns: minmax(0,1fr);
+            grid-template-areas: "head" "analysis";
+            grid-template-rows: auto 1fr;
+        }
+
+        body.analysis-open > .dashboard-rail,
+        body.analysis-open > .market-summary,
+        body.analysis-open > .workspace {
+            display: none;
+        }
+
+        #analysis-panel {
+            grid-area: analysis;
+            min-width: 0;
+        }
+
+        #analysis-frame {
+            display: block;
+            width: 100%;
+            height: calc(100dvh - 80px);
+            min-height: 580px;
+            border: 0;
+            border-radius: 12px;
+        }
     </style>
     </head>
     <body>
@@ -1987,7 +2013,7 @@
             <h1>Ajh 주식 스크리너</h1>
             <nav class="dashboard-nav dashboard-top-nav" aria-label="상단메뉴">
                 <a href="#market-gauge-title">시장 현황</a>
-                <a href="#daily-title">종목 분석</a>
+                <a href="#analysis-panel">종목 분석</a>
             </nav>
             <div class="dashboard-search">
                 <input id="search-query" type="search" form="search-form" aria-label="종목명 또는 종목 코드" placeholder="종목명 또는 코드(예: 삼성전자, 005930)">
@@ -2294,6 +2320,9 @@
         </div>
         </div>
     </main>
+    <section id="analysis-panel" aria-label="종목 분석" hidden>
+        <iframe id="analysis-frame" title="선택 종목 분석"></iframe>
+    </section>
         <script>
             let chartRequest;
             let liveSource;
@@ -3554,6 +3583,7 @@
 
             function markSelectedStock(code) {
                 selectedStockCode = code;
+                updateAnalysisTab(code)
                 updateFavoriteButton();
 
                 for ( const button of document.querySelectorAll('#search-results button, #favorite-panel-list button')) {
@@ -4071,8 +4101,22 @@
                 }
             }
 
+            function updateAnalysisTab(code) {
+                const active = window.location.hash === '#analysis-panel';
+                const panel = document.getElementById('analysis-panel');
+                document.body.classList.toggle('analysis-open', active);
+                panel.hidden = !active;
+
+                if (!active) return;
+
+                const frame = document.getElementById('analysis-frame');
+                const next = '/analysis?code=' + encodeURIComponent(code);
+                if(frame.getAttribute('src') !== next) frame.src = next;
+            }
+
             function updateDashboardMenu() {
-                const currentSection = window.location.hash || '#daily-title';
+                updateAnalysisTab(selectedStockCode);
+                const currentSection = window.location.hash || '#market-gauge-title';
 
                 for (const link of document.querySelectorAll('.dashboard-nav a')) {
                     if (link.hash === currentSection) {
